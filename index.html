@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#ffd5e5" />
+  <title>Classroom English | Cute Games</title>
+
+  <style>
+    :root{
+      --bgA:#fff7fb;
+      --bgB:#f3fbff;
+      --ink:#2a2a2a;
+      --muted:#6b7280;
+
+      --card:#ffffffcc;
+      --stroke: rgba(255,255,255,.95);
+      --shadow: 0 16px 44px rgba(0,0,0,.10);
+      --radius: 22px;
+
+      --good:#22c55e;
+      --bad:#ef476f;
+
+      --pink:#ff7aa8;
+      --blue:#7aa2ff;
+      --peach:#ffd6a5;
+      --mint:#a7f3d0;
+      --butter:#fde68a;
+
+      --pieceL: linear-gradient(135deg, rgba(255,122,168,.95), rgba(255,214,165,.90));
+      --pieceR: linear-gradient(135deg, rgba(122,162,255,.90), rgba(167,243,208,.90));
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", Arial, sans-serif;
+      color:var(--ink);
+      overflow-x:hidden;
+
+      /* 🍭 New cute pattern: sprinkles + bubbles */
+      background:
+        radial-gradient(900px 560px at 12% 15%, rgba(255,122,168,.20), transparent 60%),
+        radial-gradient(800px 520px at 90% 10%, rgba(122,162,255,.18), transparent 58%),
+        radial-gradient(900px 560px at 50% 88%, rgba(167,243,208,.16), transparent 60%),
+        radial-gradient(circle at 20px 20px, rgba(255,122,168,.22) 0 2px, transparent 2.5px),
+        radial-gradient(circle at 80px 60px, rgba(122,162,255,.18) 0 2px, transparent 2.5px),
+        radial-gradient(circle at 140px 30px, rgba(255,214,165,.18) 0 2px, transparent 2.5px),
+        radial-gradient(circle at 40px 120px, rgba(167,243,208,.18) 0 2px, transparent 2.5px),
+        linear-gradient(180deg, var(--bgA), var(--bgB));
+      background-size:
+        auto,auto,auto,
+        180px 160px,
+        180px 160px,
+        180px 160px,
+        180px 160px,
+        auto;
+    }
+
+    /* ---------- Floating Sprinkles layer (keeps "cute motion") ---------- */
+    #floatLayer{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .floaty{
+      position:absolute;
+      width: 14px; height: 14px;
+      opacity: .65;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,.10));
+      animation: floaty linear infinite;
+    }
+    .floaty::before{
+      content:"🍬";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      font-size: 16px;
+    }
+    @keyframes floaty{
+      from{ transform: translateY(20px) translateX(0) rotate(0deg); }
+      to{ transform: translateY(-120vh) translateX(24px) rotate(25deg); }
+    }
+
+    /* ---------- Confetti Canvas ---------- */
+    #confettiCanvas{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 14px 12px 44px; position:relative; z-index: 1; }
+
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      padding: 6px 6px 0;
+    }
+    .title{ display:flex; align-items:center; gap:10px; user-select:none; }
+    .logo{
+      width:44px;height:44px;border-radius:18px;
+      background: conic-gradient(from 180deg, rgba(255,122,168,.95), rgba(122,162,255,.85), rgba(255,214,165,.85), rgba(167,243,208,.85), rgba(255,122,168,.95));
+      box-shadow: var(--shadow);
+      display:grid; place-items:center;
+      border: 2px solid #fff;
+    }
+    .logo span{ font-size:20px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.10)); }
+    .title h1{ margin:0; font-size: 18px; font-weight: 1000; letter-spacing:.2px; }
+    .title p{ margin:2px 0 0; color:var(--muted); font-size: 12px; }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px; border-radius: 999px;
+      background: #ffffffb5;
+      border: 2px solid #fff;
+      box-shadow: 0 10px 24px rgba(0,0,0,.08);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+
+    .grid{ display:grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1.25fr .75fr; }
+      .title h1{ font-size: 20px; }
+    }
+
+    .card{
+      background: var(--card);
+      border: 2px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .toolbar{
+      padding: 12px;
+      border-bottom: 1px dashed rgba(255,122,168,.45);
+      background:
+        radial-gradient(520px 220px at 0% 0%, rgba(255,122,168,.18), transparent 60%),
+        radial-gradient(520px 220px at 100% 0%, rgba(122,162,255,.16), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.50));
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+    }
+    .controls{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .control{ display:flex; flex-direction:column; gap:6px; min-width: 160px; }
+    label{ font-size:12px; color:var(--muted); }
+    select,input[type="number"],input[type="text"]{
+      appearance:none;
+      background: rgba(255,255,255,.92);
+      color: var(--ink);
+      border: 2px solid rgba(255,210,230,.85);
+      border-radius: 16px;
+      padding: 10px 10px;
+      outline:none;
+      box-shadow: 0 10px 18px rgba(0,0,0,.06);
+    }
+    input[type="number"]{ width: 140px; }
+    input[type="text"]{ width:100%; }
+
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    button{
+      border:none;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-weight: 1000;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(255,122,168,.96), rgba(255,214,165,.92));
+      color: #2a2a2a;
+      box-shadow: 0 14px 28px rgba(255,122,168,.18);
+      transition: transform .08s ease, filter .12s ease;
+    }
+    button:hover{ filter: brightness(1.03); }
+    button:active{ transform: translateY(1px) scale(.99); }
+    button.secondary{
+      background: rgba(255,255,255,.92);
+      border: 2px solid rgba(255,210,230,.90);
+      box-shadow: 0 12px 22px rgba(0,0,0,.06);
+    }
+    button:disabled{ opacity:.55; cursor:not-allowed; }
+
+    .stage{ padding: 12px; display:flex; flex-direction:column; gap:10px; }
+
+    .prompt{
+      border-radius: 22px;
+      border: 2px solid rgba(255,210,230,.95);
+      background:
+        radial-gradient(680px 240px at 10% 20%, rgba(255,122,168,.14), transparent 55%),
+        radial-gradient(620px 240px at 90% 0%, rgba(122,162,255,.12), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.74));
+      padding: 16px 14px;
+      text-align:center;
+      min-height: 104px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap: 6px;
+      position:relative;
+      overflow:hidden;
+      transform-origin: center;
+    }
+    .prompt .big{ font-size: 26px; font-weight: 1100; line-height: 1.25; }
+    .prompt .sub{ font-size: 12px; color: var(--muted); }
+
+    /* ✅ Micro pop */
+    @keyframes pop{
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.03); }
+      70%  { transform: scale(.99); }
+      100% { transform: scale(1); }
+    }
+    .pop{ animation: pop .22s ease-out; }
+
+    /* ✅ Shake on wrong */
+    @keyframes shake{
+      0%{ transform: translateX(0); }
+      20%{ transform: translateX(-5px); }
+      40%{ transform: translateX(5px); }
+      60%{ transform: translateX(-4px); }
+      80%{ transform: translateX(4px); }
+      100%{ transform: translateX(0); }
+    }
+    .shake{ animation: shake .22s ease-in-out; }
+
+    .status{ display:flex; flex-wrap:wrap; gap:10px; }
+    .stat{
+      flex: 1 1 120px;
+      border-radius: 18px;
+      border: 2px solid rgba(255,255,255,.95);
+      background: rgba(255,255,255,.78);
+      padding: 10px 12px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.05);
+    }
+    .stat .k{ font-size:12px; color: var(--muted); }
+    .stat .v{ font-size: 18px; font-weight: 1100; margin-top: 4px; }
+
+    .toast{
+      border-radius: 18px;
+      border: 2px solid rgba(255,255,255,.95);
+      background: rgba(255,255,255,.78);
+      padding: 10px 12px;
+      font-weight: 1100;
+      box-shadow: 0 10px 18px rgba(0,0,0,.05);
+      text-align:center;
+      line-height:1.35;
+      white-space: pre-line;
+    }
+    .toast.good{ color: var(--good); }
+    .toast.bad{ color: var(--bad); }
+
+    /* Quiz options */
+    .quizGrid{ display:grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px){ .quizGrid{ grid-template-columns: 1fr 1fr; } }
+    .opt{
+      border-radius: 18px;
+      border: 2px solid rgba(255,210,230,.90);
+      background: rgba(255,255,255,.92);
+      padding: 12px 12px;
+      cursor:pointer;
+      user-select:none;
+      font-weight: 1100;
+      line-height: 1.3;
+      min-height: 56px;
+      display:flex; align-items:center; justify-content:center;
+      text-align:center;
+      box-shadow: 0 12px 22px rgba(0,0,0,.06);
+      transition: transform .08s ease, filter .12s ease;
+      transform-origin:center;
+    }
+    .opt:hover{ filter: brightness(1.02); }
+    .opt:active{ transform: translateY(1px); }
+    .opt.correct{ border-color: rgba(34,197,94,.55); background: rgba(34,197,94,.14); }
+    .opt.wrong{ border-color: rgba(239,71,111,.55); background: rgba(239,71,111,.12); }
+    .opt.pop{ animation: pop .22s ease-out; }
+    .opt.shake{ animation: shake .22s ease-in-out; }
+
+    /* --------- Puzzle Matching (new) --------- */
+    .puzzleTop{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:stretch;
+    }
+    .dock{
+      flex: 1 1 280px;
+      border-radius: 20px;
+      border: 2px dashed rgba(255,210,230,.95);
+      background: rgba(255,255,255,.70);
+      box-shadow: 0 10px 18px rgba(0,0,0,.05);
+      padding: 10px;
+      min-height: 86px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .dockInner{
+      display:flex; gap:0;
+      align-items:stretch;
+      width: min(520px, 100%);
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,.10));
+      transform-origin:center;
+    }
+
+    .pJoin{
+      position: relative;
+      flex: 1 1 0;
+      min-height: 64px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight: 1100;
+      text-align:center;
+      padding: 10px 12px;
+      user-select:none;
+    }
+
+    /* left puzzle piece */
+    .pJoin.left{
+      background: var(--pieceL);
+      color:#2a2a2a;
+      border: 2px solid rgba(255,255,255,.95);
+      border-right: none;
+      border-radius: 18px 0 0 18px;
+    }
+    .pJoin.left::after{
+      content:"";
+      position:absolute;
+      right:-14px;
+      top:50%;
+      width:26px;height:26px;
+      transform: translateY(-50%);
+      background: inherit;
+      border: 2px solid rgba(255,255,255,.95);
+      border-left: none;
+      border-radius: 50%;
+      box-shadow: 0 8px 14px rgba(0,0,0,.08);
+    }
+
+    /* right puzzle piece with "hole" illusion */
+    .pJoin.right{
+      background: var(--pieceR);
+      color:#1f2937;
+      border: 2px solid rgba(255,255,255,.95);
+      border-left: none;
+      border-radius: 0 18px 18px 0;
+      overflow:hidden;
+    }
+    .pJoin.right::before{
+      content:"";
+      position:absolute;
+      left:-13px;
+      top:50%;
+      width:26px;height:26px;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,.78);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.95);
+    }
+
+    .pJoin.empty{
+      background: rgba(255,255,255,.70);
+      color: rgba(107,114,128,.8);
+      border: 2px solid rgba(255,255,255,.95);
+    }
+
+    .board{
+      margin-top: 10px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 740px){
+      .board{ grid-template-columns: 1fr 1fr; }
+    }
+    .colTitle{ font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+    .pile{ display:flex; flex-direction:column; gap: 10px; }
+
+    .piece{
+      position: relative;
+      min-height: 56px;
+      display:flex; align-items:center; justify-content:center;
+      text-align:center;
+      font-weight: 1100;
+      padding: 10px 12px;
+      cursor:pointer;
+      user-select:none;
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: 0 12px 22px rgba(0,0,0,.06);
+      transition: transform .08s ease, filter .12s ease;
+      transform-origin:center;
+    }
+    .piece:hover{ filter: brightness(1.02); }
+    .piece:active{ transform: translateY(1px); }
+    .piece.pop{ animation: pop .22s ease-out; }
+    .piece.shake{ animation: shake .22s ease-in-out; }
+
+    .piece.left{
+      background: var(--pieceL);
+      border-radius: 18px 0 0 18px;
+      border-right: none;
+      color:#2a2a2a;
+    }
+    .piece.left::after{
+      content:"";
+      position:absolute;
+      right:-14px;
+      top:50%;
+      width:26px;height:26px;
+      transform: translateY(-50%);
+      background: inherit;
+      border: 2px solid rgba(255,255,255,.95);
+      border-left:none;
+      border-radius: 50%;
+      box-shadow: 0 8px 14px rgba(0,0,0,.08);
+    }
+
+    .piece.right{
+      background: var(--pieceR);
+      border-radius: 0 18px 18px 0;
+      border-left: none;
+      color:#1f2937;
+      overflow:hidden;
+    }
+    .piece.right::before{
+      content:"";
+      position:absolute;
+      left:-13px;
+      top:50%;
+      width:26px;height:26px;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,.78);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.95);
+    }
+
+    .piece.selected{
+      outline: 3px solid rgba(253,230,138,.85);
+      filter: brightness(1.03);
+    }
+    .piece.done{
+      opacity:.55;
+      cursor: default;
+      filter: grayscale(.15);
+    }
+
+    .complete{
+      margin-top:10px;
+      border-radius: 20px;
+      border: 2px solid rgba(255,255,255,.95);
+      background: rgba(255,255,255,.70);
+      box-shadow: 0 10px 18px rgba(0,0,0,.05);
+      padding: 10px;
+    }
+    .completeTitle{
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .completeList{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    @keyframes snapIn{
+      0%{ transform: scale(.96); opacity:.0; }
+      60%{ transform: scale(1.02); opacity:1; }
+      100%{ transform: scale(1); opacity:1; }
+    }
+    .snap{ animation: snapIn .24s ease-out; }
+
+    /* Spelling */
+    .spellBox{
+      border-radius: 20px;
+      border: 2px solid rgba(255,210,230,.90);
+      background: rgba(255,255,255,.76);
+      padding: 12px;
+      box-shadow: 0 12px 22px rgba(0,0,0,.06);
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .spellRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    .spellBtns{ display:flex; gap:10px; flex-wrap:wrap; }
+    .monoHint{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      word-break: break-word;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.88);
+      border: 2px dashed rgba(255,210,230,.90);
+    }
+
+    .inner{ padding: 12px; }
+    .sideBlock{ display:flex; flex-direction:column; gap: 10px; }
+    .toggleRow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .toggle{
+      flex: 1 1 210px;
+      border: 2px solid rgba(255,255,255,.95);
+      background: rgba(255,255,255,.76);
+      border-radius: 20px;
+      padding: 10px 12px;
+      display:flex; align-items:center; justify-content:space-between; gap: 10px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.05);
+    }
+    .toggle span{ font-size: 13px; color: var(--muted); }
+    .switch{
+      width: 44px; height: 26px; border-radius: 999px;
+      background: rgba(255,122,168,.25);
+      border: 2px solid rgba(255,255,255,.95);
+      position: relative;
+      flex: 0 0 auto;
+      cursor:pointer;
+    }
+    .switch::after{
+      content:"";
+      width: 20px; height: 20px; border-radius: 50%;
+      position:absolute; top: 2px; left: 2px;
+      background: rgba(255,255,255,.98);
+      transition: transform .16s ease;
+      box-shadow: 0 10px 16px rgba(0,0,0,.10);
+    }
+    .switch.on{ background: rgba(34,197,94,.22); }
+    .switch.on::after{ transform: translateX(18px); }
+
+    .tiny{ font-size: 12px; color: var(--muted); line-height:1.5; padding: 6px 2px 0; }
+  </style>
+</head>
+
+<body>
+  <div id="floatLayer" aria-hidden="true"></div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="logo"><span>🧩</span></div>
+        <div>
+          <h1>Classroom English</h1>
+          <p>Sprinkles UI / 糖果灑粉風</p>
+        </div>
+      </div>
+      <div class="pill">Scan QR → Play / 掃碼就能玩</div>
+    </header>
+
+    <div class="grid">
+      <!-- Main -->
+      <section class="card" aria-label="game">
+        <div class="toolbar">
+          <div class="controls">
+            <div class="control">
+              <label>Game / 遊戲</label>
+              <select id="game">
+                <option value="match">配對 Matching (Puzzle)</option>
+                <option value="quiz">測驗 Quiz (4選1)</option>
+                <option value="flash">閃卡 Flash</option>
+                <option value="spelling">拼字 Spelling</option>
+              </select>
+            </div>
+
+            <div class="control">
+              <label>Direction / 題目方向</label>
+              <select id="direction">
+                <option value="en2zh">英文 → 中文 (EN → ZH)</option>
+                <option value="zh2en">中文 → 英文 (ZH → EN)</option>
+              </select>
+            </div>
+
+            <div class="control">
+              <label>Questions / 題數</label>
+              <select id="roundSize">
+                <option value="6">6</option>
+                <option value="8" selected>8</option>
+                <option value="10">10</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+
+            <div class="control" id="secWrap">
+              <label>Flash seconds / 閃卡秒數</label>
+              <input id="sec" type="number" min="1" max="6" value="2" />
+            </div>
+          </div>
+
+          <div class="btns">
+            <button id="start">▶ Start / 開始</button>
+            <button id="next" class="secondary" disabled>Next / 下一題</button>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="prompt" id="promptCard">
+            <div class="big" id="promptBig">Ready?</div>
+            <div class="sub" id="promptSub">Tap Start 🍬 / 點開始</div>
+          </div>
+
+          <div class="status">
+            <div class="stat"><div class="k"># 題數</div><div class="v" id="sCount">0</div></div>
+            <div class="stat"><div class="k">✓ 正確</div><div class="v" id="sCorrect">0</div></div>
+            <div class="stat"><div class="k">Streak 連對</div><div class="v" id="sStreak">0</div></div>
+            <div class="stat"><div class="k">% 正確率</div><div class="v" id="sAcc">—</div></div>
+          </div>
+
+          <div id="toast" class="toast" style="display:none;"></div>
+
+          <!-- Quiz -->
+          <div id="panelQuiz" style="display:none;">
+            <div class="quizGrid" id="quizGrid"></div>
+          </div>
+
+          <!-- Match (Puzzle) -->
+          <div id="panelMatch" style="display:none;">
+            <div class="puzzleTop">
+              <div class="dock">
+                <div class="dockInner snap" id="dockInner">
+                  <div class="pJoin left empty" id="dockL">Left / 左</div>
+                  <div class="pJoin right empty" id="dockR">Right / 右</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="board">
+              <div>
+                <div class="colTitle" id="colL">English / 英文</div>
+                <div class="pile" id="leftPile"></div>
+              </div>
+              <div>
+                <div class="colTitle" id="colR">中文 / Chinese</div>
+                <div class="pile" id="rightPile"></div>
+              </div>
+            </div>
+
+            <div class="complete">
+              <div class="completeTitle">Completed / 已完成</div>
+              <div class="completeList" id="completeList"></div>
+            </div>
+          </div>
+
+          <!-- Flash -->
+          <div id="panelFlash" style="display:none;">
+            <div class="tiny">👀 Look & read / 看一下並朗讀</div>
+          </div>
+
+          <!-- Spelling -->
+          <div id="panelSpelling" style="display:none;">
+            <div class="spellBox">
+              <input id="spellInput" type="text" placeholder="Type here... / 請輸入英文句子" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <div class="spellRow">
+                <div class="spellBtns">
+                  <button id="spellCheck">Check / 檢查</button>
+                  <button id="spellHintBtn" class="secondary">Hint / 提示</button>
+                  <button id="spellReveal" class="secondary">Answer / 答案</button>
+                </div>
+              </div>
+              <div class="monoHint" id="spellHint" style="display:none;"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Side -->
+      <aside class="card" aria-label="settings">
+        <div class="inner sideBlock">
+          <div class="toggleRow">
+            <div class="toggle">
+              <span>🔊 TTS / 朗讀</span>
+              <div id="ttsSwitch" class="switch" role="switch" aria-checked="false" tabindex="0"></div>
+            </div>
+            <div class="toggle">
+              <span>⚡ Auto Next / 自動下一題</span>
+              <div id="autoNextSwitch" class="switch on" role="switch" aria-checked="true" tabindex="0"></div>
+            </div>
+          </div>
+          <div class="tiny">
+            Match：拼圖兩兩拼 / puzzle snap<br/>
+            Quiz：tap answer / 點答案<br/>
+            Flash：read / 朗讀<br/>
+            Spelling：type sentence / 輸入句子
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+/* ✅ 題庫：兩頁 16句 */
+const BANK = [
+  // Page 1
+  { en:"Stand up.", zh:"起立。" },
+  { en:"Sit down.", zh:"坐下。" },
+  { en:"Listen!", zh:"聽！" },
+  { en:"Look at me.", zh:"看我。" },
+  { en:"Here.", zh:"這裡。" },
+  { en:"Attention!", zh:"注意！" },
+  { en:"Quiet, please.", zh:"請安靜。" },
+  { en:"Line up.", zh:"排隊。" },
+  // Page 2
+  { en:"Raise your hand.", zh:"舉手。" },
+  { en:"Put down your hand.", zh:"放下手。" },
+  { en:"Take out your book.", zh:"拿出課本。" },
+  { en:"Put away your book.", zh:"收好課本。" },
+  { en:"Open your book.", zh:"打開課本。" },
+  { en:"Close your book.", zh:"合上課本。" },
+  { en:"Come here, please.", zh:"請過來。" },
+  { en:"Go back to your seat.", zh:"回到座位。" },
+];
+
+/* --------- Helpers --------- */
+const $ = (id)=>document.getElementById(id);
+const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+const shuffle = (arr)=>{
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+};
+const pickN = (arr,n)=>shuffle(arr).slice(0,n);
+
+function setToast(msg,type){
+  const t=$("toast");
+  if(!msg){ t.style.display="none"; t.textContent=""; t.className="toast"; return; }
+  t.style.display="block";
+  t.textContent=msg;
+  t.className="toast" + (type==="good" ? " good" : type==="bad" ? " bad" : "");
+}
+
+function normSentence(s){
+  return (s||"")
+    .trim()
+    .replace(/\s+/g," ")
+    .replace(/[“”]/g,'"')
+    .replace(/[’]/g,"'")
+    .replace(/[.?!]+$/g,"")
+    .toLowerCase();
+}
+
+/* ✅ Pop + Shake */
+function pop(el){
+  if(!el) return;
+  el.classList.remove("pop");
+  void el.offsetWidth;
+  el.classList.add("pop");
+}
+function shake(el){
+  if(!el) return;
+  el.classList.remove("shake");
+  void el.offsetWidth;
+  el.classList.add("shake");
+}
+
+/* --------- Floating sprinkles (new pattern motion) ---------- */
+function initFloaties(){
+  const layer = $("floatLayer");
+  if(!layer) return;
+  layer.innerHTML = "";
+  const icons = ["🍬","🍭","⭐","💖","✨"];
+  const count = 24;
+  for(let i=0;i<count;i++){
+    const s = document.createElement("div");
+    s.className = "floaty";
+    const left = Math.random()*100;
+    const top  = Math.random()*100;
+    const dur  = 11 + Math.random()*14;
+    const delay= -Math.random()*dur;
+    const size = 12 + Math.random()*10;
+    const icon = icons[Math.floor(Math.random()*icons.length)];
+    s.style.left = left + "vw";
+    s.style.top  = top + "vh";
+    s.style.animationDuration = dur + "s";
+    s.style.animationDelay = delay + "s";
+    s.style.opacity = (0.30 + Math.random()*0.50).toFixed(2);
+    s.style.transform = `scale(${(size/16).toFixed(2)})`;
+    s.style.setProperty("--ico", icon);
+    s.style.setProperty("content", icon);
+    s.style.setProperty("--x", (Math.random()*20).toFixed(0));
+    s.style.setProperty("--r", (Math.random()*20).toFixed(0));
+    s.style.setProperty("--s", (size/16).toFixed(2));
+    // set icon
+    s.style.setProperty("--icon", icon);
+    s.innerHTML = "";
+    s.style.setProperty("--i", icon);
+    s.style.setProperty("font-size", size+"px");
+    s.style.setProperty("width", size+"px");
+    s.style.setProperty("height", size+"px");
+    s.style.setProperty("filter", "drop-shadow(0 10px 14px rgba(0,0,0,.10))");
+    s.style.setProperty("opacity", (0.30 + Math.random()*0.50).toFixed(2));
+    s.style.setProperty("transform", `scale(${(size/16).toFixed(2)})`);
+    s.style.setProperty("animationDuration", dur+"s");
+    s.style.setProperty("animationDelay", delay+"s");
+    s.style.setProperty("left", left+"vw");
+    s.style.setProperty("top", top+"vh");
+    s.style.setProperty("--emoji", icon);
+    s.style.setProperty("content", `"${icon}"`);
+    s.style.setProperty("unicode-bidi", "plaintext");
+    s.style.setProperty("text-rendering", "optimizeLegibility");
+    s.style.setProperty("line-height", "1");
+    s.style.setProperty("display", "block");
+    s.style.setProperty("position", "absolute");
+    s.style.setProperty("pointer-events", "none");
+    s.style.setProperty("z-index", "0");
+    s.style.setProperty("will-change", "transform");
+    s.style.setProperty("transform-origin", "center");
+    s.classList.add("floaty");
+    s.style.setProperty("--icon", icon);
+    s.style.setProperty("font-size", (size+2)+"px");
+    s.style.setProperty("width", (size+2)+"px");
+    s.style.setProperty("height", (size+2)+"px");
+    s.style.setProperty("opacity", (0.30 + Math.random()*0.50).toFixed(2));
+    s.style.setProperty("transform", `scale(${(size/16).toFixed(2)})`);
+    s.style.setProperty("animationDuration", dur+"s");
+    s.style.setProperty("animationDelay", delay+"s");
+    s.style.setProperty("left", left+"vw");
+    s.style.setProperty("top", top+"vh");
+    s.style.setProperty("filter", "drop-shadow(0 10px 14px rgba(0,0,0,.10))");
+    s.style.setProperty("user-select", "none");
+    s.style.setProperty("text-align", "center");
+    s.style.setProperty("color", "#000");
+    s.style.setProperty("font-weight", "700");
+    s.style.setProperty("letter-spacing", "0");
+    s.style.setProperty("white-space", "nowrap");
+    s.style.setProperty("contain", "layout paint");
+    s.style.setProperty("mix-blend-mode", "normal");
+    s.style.setProperty("transform-origin", "center");
+    s.style.setProperty("backface-visibility", "hidden");
+    s.style.setProperty("translate", "0");
+    s.style.setProperty("rotate", "0");
+    s.style.setProperty("scale", "1");
+    s.style.setProperty("text-shadow", "0 8px 14px rgba(0,0,0,.08)");
+    s.style.setProperty("line-height", "1");
+    s.style.setProperty("display", "grid");
+    s.style.setProperty("place-items", "center");
+    s.style.setProperty("content-visibility", "auto");
+    s.textContent = icon;
+    layer.appendChild(s);
+  }
+}
+
+/* --------- Confetti ---------- */
+const confetti = { canvas:null, ctx:null, w:0, h:0, parts:[], running:false };
+
+function resizeConfetti(){
+  if(!confetti.canvas) return;
+  const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+  confetti.w = window.innerWidth;
+  confetti.h = window.innerHeight;
+  confetti.canvas.width = Math.floor(confetti.w * dpr);
+  confetti.canvas.height= Math.floor(confetti.h * dpr);
+  confetti.canvas.style.width = confetti.w + "px";
+  confetti.canvas.style.height= confetti.h + "px";
+  confetti.ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function burstConfetti(x, y){
+  if(!confetti.ctx) return;
+  const colors = ["#ff7aa8","#7aa2ff","#ffd6a5","#a7f3d0","#fde68a"];
+  const n = 26;
+  for(let i=0;i<n;i++){
+    confetti.parts.push({
+      x, y,
+      vx: (Math.random()*2-1)*6,
+      vy: - (4 + Math.random()*6),
+      g: 0.28 + Math.random()*0.12,
+      r: 2 + Math.random()*3,
+      a: 1,
+      rot: Math.random()*Math.PI,
+      vr: (Math.random()*2-1)*0.2,
+      c: colors[Math.floor(Math.random()*colors.length)],
+    });
+  }
+  if(!confetti.running){
+    confetti.running = true;
+    requestAnimationFrame(stepConfetti);
+  }
+}
+
+function stepConfetti(){
+  const ctx = confetti.ctx;
+  if(!ctx){ confetti.running=false; return; }
+  ctx.clearRect(0,0,confetti.w,confetti.h);
+
+  confetti.parts = confetti.parts.filter(p => p.a > 0.02 && p.y < confetti.h + 40);
+  for(const p of confetti.parts){
+    p.vy += p.g;
+    p.x  += p.vx;
+    p.y  += p.vy;
+    p.rot+= p.vr;
+    p.a  *= 0.985;
+
+    ctx.save();
+    ctx.globalAlpha = p.a;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.c;
+    ctx.fillRect(-p.r, -p.r, p.r*2.4, p.r*1.6);
+    ctx.restore();
+  }
+
+  if(confetti.parts.length){
+    requestAnimationFrame(stepConfetti);
+  }else{
+    confetti.running = false;
+    ctx.clearRect(0,0,confetti.w,confetti.h);
+  }
+}
+
+function initConfetti(){
+  confetti.canvas = $("confettiCanvas");
+  if(!confetti.canvas) return;
+  confetti.ctx = confetti.canvas.getContext("2d");
+  resizeConfetti();
+  window.addEventListener("resize", resizeConfetti);
+}
+
+function confettiOnElement(el){
+  if(!el) return;
+  const r = el.getBoundingClientRect();
+  burstConfetti(r.left + r.width/2, r.top + r.height/2);
+}
+
+/* --------- TTS --------- */
+let ttsOn=false;
+function speak(text){
+  if(!ttsOn) return;
+  if(!("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.rate=0.95; u.pitch=1.0;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* --------- Bilingual feedback text --------- */
+const MSG = {
+  quizCorrect: "✅ Correct! / 答對了！",
+  quizWrong:   "❌ Not yet. / 答錯了，再試一次！",
+  matchCorrect:"✅ Snap! / 拼對了！",
+  matchWrong:  "❌ Not a match. / 沒拼上喔！",
+  spellCorrect:"✅ Correct spelling! / 拼對了！",
+  spellWrong:  "❌ Check again. / 再檢查一次～",
+  done:        "🎉 Done! / 完成！"
+};
+
+/* --------- Stats --------- */
+let stats = { count:0, correct:0, streak:0 };
+function updateStats(){
+  $("sCount").textContent = stats.count;
+  $("sCorrect").textContent = stats.correct;
+  $("sStreak").textContent = stats.streak;
+  $("sAcc").textContent = stats.count ? Math.round((stats.correct/stats.count)*100) + "%" : "—";
+}
+
+/* --------- Round --------- */
+let round = { pool: [], idx: 0, game: "match", dir: "en2zh", n: 8, sec: 2 };
+let flashTimer=null;
+
+function getPrompt(item){
+  if(round.dir==="en2zh") return { q:item.en, a:item.zh, speak:item.en };
+  return { q:item.zh, a:item.en, speak:item.en };
+}
+
+function setPanels(game){
+  $("panelQuiz").style.display = (game==="quiz") ? "block" : "none";
+  $("panelMatch").style.display = (game==="match") ? "block" : "none";
+  $("panelFlash").style.display = (game==="flash") ? "block" : "none";
+  $("panelSpelling").style.display = (game==="spelling") ? "block" : "none";
+  $("secWrap").style.display = (game==="flash") ? "block" : "none";
+}
+
+function startRound(){
+  clearTimeout(flashTimer);
+  round.game = $("game").value;
+  round.dir = $("direction").value;
+  round.n = clamp(Number($("roundSize").value), 4, 12);
+  round.sec = clamp(Number($("sec").value||2),1,6);
+  round.pool = pickN(BANK, Math.min(round.n, BANK.length));
+  round.idx = 0;
+
+  // reset stats per round (optional: keep cumulative if you prefer)
+  stats = { count:0, correct:0, streak:0 };
+  updateStats();
+
+  setPanels(round.game);
+  $("next").disabled = false;
+  setToast("", null);
+  showCurrent();
+}
+
+function endRound(){
+  $("next").disabled = true;
+  setToast(MSG.done, "good");
+  $("promptSub").textContent = "🎉";
+  pop($("promptCard"));
+  confettiOnElement($("promptCard"));
+}
+
+function showCurrent(){
+  clearTimeout(flashTimer);
+
+  // quiz/flash/spelling are linear; match ends when all pairs snapped
+  if(["quiz","flash","spelling"].includes(round.game) && round.idx >= round.pool.length){
+    endRound();
+    return;
+  }
+
+  const item = round.pool[round.idx % round.pool.length];
+  const p = getPrompt(item);
+
+  $("promptBig").textContent = p.q;
+
+  if(round.game==="match"){
+    $("promptSub").textContent = "Match (Puzzle) / 拼圖配對";
+  }else if(round.game==="quiz"){
+    $("promptSub").textContent = `Quiz / 測驗  ${round.idx+1}/${round.pool.length}`;
+  }else if(round.game==="spelling"){
+    $("promptSub").textContent = `Spelling / 拼字  ${round.idx+1}/${round.pool.length}`;
+  }else{
+    $("promptSub").textContent = `Flash / 閃卡  ${round.idx+1}/${round.pool.length}`;
+  }
+
+  if(round.game==="quiz"){
+    renderQuiz(item);
+  }else if(round.game==="match"){
+    renderPuzzleMatch();
+  }else if(round.game==="spelling"){
+    renderSpelling(item);
+  }else{
+    speak(p.speak);
+    flashTimer=setTimeout(()=>{
+      $("promptBig").textContent = "🙈";
+      $("promptSub").textContent = "Read it! / 朗讀";
+    }, round.sec*1000);
+  }
+}
+
+function nextQuestion(){
+  clearTimeout(flashTimer);
+  round.idx += 1;
+  setToast("", null);
+  showCurrent();
+}
+
+/* --------- Quiz --------- */
+let lastQuizLocked=false;
+function renderQuiz(correctItem){
+  lastQuizLocked=false;
+  const grid=$("quizGrid");
+  grid.innerHTML="";
+
+  const correct = getPrompt(correctItem).a;
+  const distractPool = BANK.filter(x => getPrompt(x).a !== correct);
+  const opts = shuffle([correct, ...pickN(distractPool,3).map(x=>getPrompt(x).a)]);
+
+  opts.forEach((txt)=>{
+    const div=document.createElement("div");
+    div.className="opt";
+    div.textContent = txt;
+    div.onclick = ()=>chooseOption(div, txt, correct);
+    grid.appendChild(div);
+  });
+
+  speak(getPrompt(correctItem).speak);
+}
+
+function chooseOption(el, chosen, correct){
+  if(lastQuizLocked) return;
+  lastQuizLocked=true;
+
+  stats.count += 1;
+  const children=[...$("quizGrid").children];
+  children.forEach(x=>x.classList.remove("correct","wrong","pop","shake"));
+
+  if(normSentence(chosen)===normSentence(correct)){
+    stats.correct += 1;
+    stats.streak += 1;
+    el.classList.add("correct");
+    setToast(MSG.quizCorrect, "good");
+    updateStats();
+
+    confettiOnElement(el);
+    pop(el);
+    pop($("promptCard"));
+
+    const auto = $("autoNextSwitch").classList.contains("on");
+    setTimeout(()=>{
+      lastQuizLocked=false;
+      if(auto){ round.idx += 1; showCurrent(); }
+    }, 420);
+  }else{
+    stats.streak = 0;
+    el.classList.add("wrong");
+    shake(el);
+    shake($("promptCard"));
+
+    children.forEach(x=>{
+      if(normSentence(x.textContent)===normSentence(correct)) x.classList.add("correct");
+    });
+    setToast(MSG.quizWrong, "bad");
+    updateStats();
+    setTimeout(()=>{ lastQuizLocked=false; }, 420);
+  }
+}
+
+/* --------- Puzzle Matching (NEW) --------- */
+let puzzle = {
+  solved: new Set(),
+  pickL: null, // {key, el, text}
+  pickR: null, // {key, el, text}
+};
+
+function resetDock(){
+  const dl=$("dockL"), dr=$("dockR");
+  dl.textContent = "Left / 左";
+  dr.textContent = "Right / 右";
+  dl.className = "pJoin left empty";
+  dr.className = "pJoin right empty";
+}
+
+function renderPuzzleMatch(){
+  puzzle.solved = new Set();
+  puzzle.pickL = null;
+  puzzle.pickR = null;
+
+  $("completeList").innerHTML = "";
+  resetDock();
+
+  const items = round.pool;
+
+  // left side shows question side, right side shows answer side
+  const leftTexts = items.map(it => round.dir==="en2zh" ? it.en : it.zh);
+  const rightTexts= items.map(it => round.dir==="en2zh" ? it.zh : it.en);
+
+  $("colL").textContent = round.dir==="en2zh" ? "English / 英文" : "中文 / Chinese";
+  $("colR").textContent = round.dir==="en2zh" ? "中文 / Chinese" : "English / 英文";
+
+  const leftPile = $("leftPile");
+  const rightPile = $("rightPile");
+  leftPile.innerHTML = "";
+  rightPile.innerHTML = "";
+
+  // keep keys aligned; shuffle only the displayed order
+  const left = shuffle(leftTexts.map((t,i)=>({ key:i, text:t })));
+  const right= shuffle(rightTexts.map((t,i)=>({ key:i, text:t })));
+
+  left.forEach(obj=>{
+    const d=document.createElement("div");
+    d.className="piece left";
+    d.textContent=obj.text;
+    d.onclick=()=>pickPuzzle("L", obj.key, d, obj.text);
+    leftPile.appendChild(d);
+  });
+
+  right.forEach(obj=>{
+    const d=document.createElement("div");
+    d.className="piece right";
+    d.textContent=obj.text;
+    d.onclick=()=>pickPuzzle("R", obj.key, d, obj.text);
+    rightPile.appendChild(d);
+  });
+
+  setToast("Pick 2 pieces to snap! / 選兩塊拼起來！", null);
+}
+
+function pickPuzzle(side, key, el, text){
+  const tag = side+":"+key;
+  if(puzzle.solved.has(tag)) return;
+
+  // clear selected on that side
+  const pile = side==="L" ? [...$("leftPile").children] : [...$("rightPile").children];
+  pile.forEach(x=>x.classList.remove("selected"));
+
+  el.classList.add("selected");
+  if(side==="L"){
+    puzzle.pickL = { key, el, text };
+    // speak EN when available
+    if(round.dir==="en2zh") speak(round.pool[key].en);
+    $("dockL").textContent = text;
+    $("dockL").className = "pJoin left";
+    pop($("dockInner"));
+  }else{
+    puzzle.pickR = { key, el, text };
+    if(round.dir==="zh2en") speak(round.pool[key].en);
+    $("dockR").textContent = text;
+    $("dockR").className = "pJoin right";
+    pop($("dockInner"));
+  }
+
+  if(puzzle.pickL && puzzle.pickR){
+    stats.count += 1;
+
+    const ok = puzzle.pickL.key === puzzle.pickR.key;
+
+    if(ok){
+      stats.correct += 1;
+      stats.streak += 1;
+      updateStats();
+
+      setToast(MSG.matchCorrect, "good");
+
+      // mark done
+      puzzle.pickL.el.classList.remove("selected");
+      puzzle.pickR.el.classList.remove("selected");
+      puzzle.pickL.el.classList.add("done");
+      puzzle.pickR.el.classList.add("done");
+      puzzle.solved.add("L:"+puzzle.pickL.key);
+      puzzle.solved.add("R:"+puzzle.pickR.key);
+
+      // snap animation + confetti + pop
+      pop($("dockInner"));
+      confettiOnElement($("dockInner"));
+      pop(puzzle.pickL.el);
+      pop(puzzle.pickR.el);
+      pop($("promptCard"));
+
+      // add to completed list as a merged puzzle strip
+      const merged = document.createElement("div");
+      merged.className = "dockInner snap";
+      merged.innerHTML = `
+        <div class="pJoin left">${puzzle.pickL.text}</div>
+        <div class="pJoin right">${puzzle.pickR.text}</div>
+      `;
+      $("completeList").appendChild(merged);
+
+      // reset dock for next pair
+      setTimeout(()=>{
+        resetDock();
+      }, 220);
+
+      // end when all pairs solved
+      const solvedPairs = puzzle.solved.size / 2;
+      if(solvedPairs >= round.pool.length){
+        setTimeout(()=>endRound(), 420);
+      }
+    }else{
+      stats.streak = 0;
+      updateStats();
+
+      setToast(MSG.matchWrong, "bad");
+      shake($("dockInner"));
+      shake($("promptCard"));
+      shake(puzzle.pickL.el);
+      shake(puzzle.pickR.el);
+
+      // keep dock but clear picks after short time (feels game-like)
+      setTimeout(()=>{
+        puzzle.pickL.el.classList.remove("selected");
+        puzzle.pickR.el.classList.remove("selected");
+        puzzle.pickL = null;
+        puzzle.pickR = null;
+        resetDock();
+      }, 420);
+    }
+
+    puzzle.pickL = null;
+    puzzle.pickR = null;
+  }
+}
+
+/* --------- Spelling --------- */
+let spellingKey = "";
+
+function makeHintSentence(en){
+  const words = (en||"").trim().split(/\s+/);
+  return words.map(w=>{
+    const clean = w.replace(/[.?!,"]/g,"");
+    if(!clean) return w;
+    const first = clean[0];
+    const rest = Math.max(0, clean.length-1);
+    const underscores = "_".repeat(Math.min(rest, 8));
+    const punct = w.match(/[.?!,"]+$/)?.[0] || "";
+    return first + underscores + punct;
+  }).join(" ");
+}
+
+function renderSpelling(item){
+  $("promptBig").textContent = item.zh;
+  $("promptSub").textContent = `Spelling / 拼字  ${round.idx+1}/${round.pool.length}`;
+  spellingKey = item.en;
+
+  $("spellInput").value = "";
+  $("spellHint").style.display = "none";
+  $("spellHint").textContent = "";
+  $("spellInput").focus();
+
+  speak(item.en);
+}
+
+function checkSpelling(){
+  const typed = $("spellInput").value;
+  stats.count += 1;
+
+  const ok = normSentence(typed) === normSentence(spellingKey);
+
+  if(ok){
+    stats.correct += 1;
+    stats.streak += 1;
+    setToast(MSG.spellCorrect, "good");
+    updateStats();
+
+    confettiOnElement($("spellCheck"));
+    pop($("spellCheck"));
+    pop($("promptCard"));
+
+    const auto = $("autoNextSwitch").classList.contains("on");
+    setTimeout(()=>{
+      if(auto){
+        round.idx += 1;
+        showCurrent();
+      }
+    }, 420);
+  }else{
+    stats.streak = 0;
+    setToast(MSG.spellWrong, "bad");
+    updateStats();
+    shake($("spellInput"));
+    shake($("promptCard"));
+  }
+}
+
+function revealSpelling(){
+  $("spellHint").style.display = "block";
+  $("spellHint").textContent = "Answer / 答案： " + spellingKey;
+}
+
+function hintSpelling(){
+  $("spellHint").style.display = "block";
+  $("spellHint").textContent = "Hint / 提示： " + makeHintSentence(spellingKey);
+}
+
+/* --------- Switches --------- */
+function toggleSwitch(el){
+  el.classList.toggle("on");
+  el.setAttribute("aria-checked", el.classList.contains("on") ? "true" : "false");
+}
+$("ttsSwitch").addEventListener("click", ()=>{
+  toggleSwitch($("ttsSwitch"));
+  ttsOn = $("ttsSwitch").classList.contains("on");
+});
+$("ttsSwitch").addEventListener("keydown", (e)=>{
+  if(e.key==="Enter" || e.key===" "){ e.preventDefault(); $("ttsSwitch").click(); }
+});
+$("autoNextSwitch").addEventListener("click", ()=>toggleSwitch($("autoNextSwitch")));
+
+/* --------- Buttons & keys --------- */
+$("start").addEventListener("click", startRound);
+$("next").addEventListener("click", nextQuestion);
+
+$("spellCheck").addEventListener("click", checkSpelling);
+$("spellReveal").addEventListener("click", revealSpelling);
+$("spellHintBtn").addEventListener("click", hintSpelling);
+
+document.addEventListener("keydown", (e)=>{
+  if(e.key.toLowerCase()==="n" && !$("next").disabled) nextQuestion();
+
+  if($("panelQuiz").style.display==="block"){
+    if(["1","2","3","4"].includes(e.key)){
+      const idx=Number(e.key)-1;
+      const el=$("quizGrid").children[idx];
+      if(el) el.click();
+    }
+  }
+
+  if($("panelSpelling").style.display==="block" && e.key==="Enter"){
+    e.preventDefault();
+    checkSpelling();
+  }
+});
+
+/* --------- URL params (optional) ---------
+   ?game=quiz|match|flash|spelling
+   ?dir=en2zh|zh2en
+   ?n=8
+   ?sec=2
+------------------------------------------ */
+function applyParams(){
+  const p = new URLSearchParams(location.search);
+  const g = p.get("game");
+  const d = p.get("dir");
+  const n = p.get("n");
+  const sec = p.get("sec");
+
+  if(g && ["quiz","match","flash","spelling"].includes(g)) $("game").value=g;
+  if(d && ["en2zh","zh2en"].includes(d)) $("direction").value=d;
+  if(n && !isNaN(Number(n))) $("roundSize").value=String(clamp(Number(n),4,12));
+  if(sec && !isNaN(Number(sec))) $("sec").value=String(clamp(Number(sec),1,6));
+  setPanels($("game").value);
+}
+
+/* --------- init --------- */
+applyParams();
+setPanels($("game").value);
+updateStats();
+initFloaties();   // ✅ new pattern layer
+initConfetti();
+</script>
+</body>
+</html>
